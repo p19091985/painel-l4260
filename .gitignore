@@ -4,3 +4,12 @@ dist/
 .venv/
 *.deb
 *.bundle
+
+.ruff_cache/
+.pytest_cache/
+*.sqlite*
+*.zip
+.env*
+*.log
+.idea/
+.vscode/
