@@ -1,71 +1,157 @@
 # Painel L4260 para Linux
 
-Aplicativo independente em português para a Epson EcoTank L4260. Usa Python, Tkinter e o driver ESC/P-R da fila CUPS. O painel permite ajustar as preferências do usuário, imprimir PDFs e acessar a manutenção sem abrir o Wine.
+[![Testes e pacote](https://github.com/p19091985/painel-l4260/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/p19091985/painel-l4260/actions/workflows/testes.yml)
+[**Baixar instalador DEB**](https://github.com/p19091985/painel-l4260/releases/download/v1.2.0/painel-l4260_1.2.0_all.deb) · [**ZIP dos fontes**](https://github.com/p19091985/painel-l4260/releases/download/v1.2.0/Painel-L4260-1.2.0.zip) · [Todas as versões](https://github.com/p19091985/painel-l4260/releases)
 
-![Tela principal do Painel L4260](docs/principal.png)
+Configure a Epson EcoTank L4260, imprima PDFs e acompanhe a fila do CUPS em uma interface em português brasileiro. O painel consulta as opções do driver instalado e usa IPP para ler informações da impressora quando há um endereço de rede direto.
 
-## Instalação no Linux Mint ou Ubuntu
+Projeto independente, sem vínculo oficial com a Epson. Os nomes comerciais pertencem a seus respectivos titulares.
 
-Se você baixou o pacote, abra o arquivo no gerenciador de programas ou execute na pasta do download.
+![Janela principal com seleção de fila e opções de impressão](docs/principal.png)
+
+As capturas mostram o aplicativo em execução com a opção `--demo`. Nesse modo o painel usa dados simulados e um banco temporário, sem acesso à impressora ou gravação de preferências permanentes.
+
+## Instalar ou atualizar
+
+Em Ubuntu, Linux Mint ou Debian com Python 3.10 ou superior e as dependências disponíveis, baixe o DEB na [release 1.2.0](https://github.com/p19091985/painel-l4260/releases/tag/v1.2.0). Na pasta do download, execute os comandos abaixo.
 
 ```bash
-sudo apt install ./painel-l4260_1.1.0_all.deb
+sudo apt install ./painel-l4260_1.2.0_all.deb
+painel-l4260
 ```
 
-Procure **Painel L4260** no menu. Para executar a partir dos fontes, abra o terminal na pasta do projeto.
+O menu de aplicativos também oferece **Painel L4260**. Abra a janela com sua conta normal. O pacote mantém o nome e o comando da versão 1.1.0. Para remover, execute `sudo apt remove painel-l4260`. As preferências da conta e os perfis pessoais permanecem disponíveis.
+
+### Usar o ZIP sem instalar o painel
+
+O ZIP inclui o código-fonte e os recursos. Instale as bibliotecas e ferramentas da distribuição e execute a partir da pasta extraída.
 
 ```bash
-sudo apt install python3-tk cups-client printer-driver-escpr
-/usr/bin/python3 painel.py
+sudo apt install python3-tk python3-cups python3-pil python3-pil.imagetk \
+  python3-reportlab python3-pikepdf cups cups-client cups-ipp-utils \
+  poppler-utils fonts-dejavu-core xdg-utils unzip
+unzip Painel-L4260-1.2.0.zip
+cd Painel-L4260-1.2.0
+/usr/bin/python3 painel.py --demo
+/usr/bin/python3 main.py
 ```
 
-Execute o painel com a sua conta, sem sudo. Para explorar a interface com dados simulados, use `/usr/bin/python3 painel.py --demo`. Nesse modo, salvar, imprimir e iniciar a manutenção ficam desativados.
+## Escolher a fila
 
-## Fila de impressão
+1. Confira as filas com `lpstat -p -d`. Se ainda precisar cadastrar a impressora, use **Impressoras** nas configurações do Linux ou a [administração local do CUPS](http://localhost:631/admin).
+2. Para usar os ajustes de cor do ESC/P-R, instale `sudo apt install printer-driver-escpr` e escolha o modelo correspondente à L4260 quando estiver disponível. Uma fila IPP Everywhere pode funcionar sem esse driver. É possível manter as duas.
+3. Abra o painel e clique em **Recarregar**. A primeira busca prioriza a L4260 com ESC/P-R. A lista aceita outros nomes de fila. A seleção é lembrada localmente. Para mudar o padrão da sua conta, use **Impressão e fila → Definir como padrão** e confirme.
+4. Consulte **Impressão e fila** para identificar driver, protocolo, host informado pelo CUPS e trabalhos pendentes. O endereço pode estar oculto em uma fila gerenciada automaticamente. O painel não remove filas.
 
-A interface espera uma fila chamada `EPSON_L4260_ESCPR`. Confira as opções com `lpoptions -p EPSON_L4260_ESCPR -l`. A lista deve incluir MediaType, PageSize, Ink, Duplex, Brightness, Contrast e Saturation. Uma fila IPP Everywhere pode oferecer opções diferentes.
+## Imprimir e guardar preferências
 
-Se essa fila ainda não existir, abra a [administração do CUPS](http://localhost:631/admin), escolha a L4260, informe o nome da fila acima e selecione o driver **Epson Inkjet Printer Driver (ESC/P-R) for Linux** para a L4260. Clique em **Recarregar**. O aplicativo preserva as outras filas e a impressora padrão.
+| Aba | Uso |
+| --- | --- |
+| Principal | Selecione tamanho, tipo de papel, qualidade, cor, frente e verso, orientação, cópias e escala. Os tamanhos sem margens aparecem na própria lista de formatos. |
+| Avançadas | Ajuste brilho, contraste e saturação entre −25 e +25 nas filas ESC/P-R compatíveis. A ilustração reage às alterações e serve como referência aproximada. |
+| Impressão e fila | Imprima um PDF, acompanhe os trabalhos, consulte o histórico local e recupere os ajustes anteriores. A fila é atualizada a cada 12 segundos. |
+| Manutenção | Leia as estimativas de tinta, estado, alertas e firmware via IPP, quando informados. Abra o Web Config ou consulte os guias do visor e do Epson Printer Utility. |
+| Testes de impressão | Escolha entre 16 PDFs. Veja a prévia, amplie, exporte ou confirme a impressão. |
+| Perfis | Use nove predefinições ou crie, edite, duplique, exclua, importe e exporte perfis JSON. |
 
-Em **Impressão e fila**, o Web Config usa o endereço de rede da fila local consultado com lpstat. O painel pede confirmação antes de abrir o endereço. O estado da fila indica a resposta do CUPS e não garante que a impressora esteja ligada.
+**Aplicar** grava as opções do driver no CUPS para a conta atual e salva o layout do documento no painel. Outros aplicativos podem substituir as preferências do CUPS. **OK** salva e fecha. **Reverter** descarta as edições da tela. **Cancelar** fecha após confirmar o descarte. **Restaurar padrões** propõe A4 comum, qualidade normal, cores neutras e impressão só na frente. Confira antes de aplicar.
 
-## Impressão e ajustes
+**Exemplo de documento acadêmico.** Em **Perfis**, selecione **Impressão acadêmica → Usar**. Confira o verso pela borda longa e a escala de cinza. Clique em **Imprimir PDF** para enviar uma vez com os ajustes exibidos. Para guardar uma variação, volte a **Perfis → Criar**. Para atualizar um perfil existente, selecione-o, use **Editar** e confirme a substituição pelos ajustes da tela.
 
-1. Coloque papel comum A4. Selecione qualidade alta, impressão colorida e somente frente. Comece com brilho, contraste e saturação em zero.
-2. Na aba **Manutenção**, confira a miniatura da [página de teste A4](Teste_de_impressao_A4.pdf), use **Abrir PDF** para ampliar ou **Imprimir folha** para imprimir. O botão **Imprimir teste A4** também está disponível em todas as abas. O teste usa A4 comum, só frente, e preserva as preferências salvas. Se o papel selecionado for especial, usa qualidade normal para papel comum. A régua impressa deve medir 10 cm. A prévia é ilustrativa.
-3. **Aplicar** salva as alterações na conta atual. **Reverter** descarta edições pendentes. Em **Impressão e fila**, use **Recuperar ajustes anteriores** e depois **Aplicar** para recuperar os valores anteriores à última gravação da sessão.
-4. Para enviar um documento com os ajustes exibidos, use **Escolher PDF para imprimir**. O painel solicita confirmação antes de enviar todas as páginas. Confira a fila antes de reenviar se houver demora.
+**Exemplo de fotografia.** Use **Fotografia sem margens** e escolha o formato do papel carregado. A qualidade econômica aparece apenas nas combinações anunciadas pelo driver. Na fila ESC/P-R avaliada, Alta é a maior qualidade para papel comum. O perfil Documento econômico usa duas páginas por folha e escala de cinza.
 
-Os programas podem substituir as opções do usuário. Prefira somente frente para materiais fotográficos e formatos sem margens. Consulte o manual sobre combinações aceitas de papel e impressão frente e verso.
+![Ajustes avançados no tema escuro](docs/escuro.png)
 
-## Manutenção
+### Testar sem alterar os padrões
 
-![Manutenção da L4260](docs/manutencao.png)
+O [PDF A4 original](Teste_de_impressao_A4.pdf) foi preservado integralmente. A seleção inclui também impressão colorida, monocromática, ciano, magenta, amarelo, preto, cinza, gradientes, nitidez, fontes pequenas, alinhamento gráfico, margens, régua de 10 cm, frente e verso e uma página de baixa cobertura.
 
-Na aba **Manutenção**, escolha **Verificar jatos** ou **Limpar cabeçote**. O painel orienta a operação e abre o programa da Epson quando instalado. Selecione a L4260 e confirme a função correspondente na janela da Epson. Não há envio automático de comandos à impressora.
+![Seleção de teste gráfico e prévia do PDF](docs/testes.png)
 
-| Tarefa | Epson Printer Utility | Visor da L4260 |
-| --- | --- | --- |
-| Verificar jatos | Nozzle Check | Manutenção → Ver. bico |
-| Limpar cabeçote | Head Cleaning | Manutenção → Limpeza cab. |
+Cada teste usa uma cópia em papel A4 comum, com escala de 100% e uma página por face. O teste duplex envia duas páginas pela borda longa. Para conferir a escala, meça a distância entre as marcas 0 e 10 com uma régua. Os testes de cor podem combinar tintas por decisão do driver. Para verificar os jatos, use o padrão produzido pela própria impressora.
 
-O Epson Printer Utility é um pacote opcional separado. No [centro de downloads](https://download-center.epson.com/search/?region=BR), procure L4260 e selecione Linux. Se disponível, instale a versão compatível com seu sistema. Para Intel ou AMD de 64 bits em Mint ou Ubuntu, escolha DEB amd64. Confira com `command -v epson-printer-utility`. O programa da Epson pode precisar do Qt 5. Se o utilitário não identificar o equipamento, use o visor da impressora.
+### Manutenção assistida
 
-Use papel comum e examine o padrão gerado pela própria impressora. O PDF A4 serve para avaliar a impressão geral. Se todas as linhas do padrão estiverem completas, dispense a limpeza. A limpeza consome tinta. Mantenha a unidade do scanner fechada e a impressora ligada durante o ciclo. Se três limpezas não resolverem, desligue a impressora e aguarde pelo menos 12 horas antes de verificar de novo.
+![Guia de manutenção assistida](docs/manutencao.png)
 
-- [Manual do utilitário para Linux](https://download.ebz.epson.net/man/linux/utility.html)
-- [Verificação pelo visor da L4260](https://files.support.epson.com/docid/cpd5/cpd59902/source/troubleshooting/tasks/et2850_l4260/checking_product_et2850.html)
-- [Orientação da Epson sobre a limpeza](https://files.support.epson.com/docid/cpd5/cpd59902/source/printers/source/ink_functions/tasks/et2850_l4260/cleaning_head_lcd_et2850.html)
+A consulta IPP é somente leitura. A fila pode estar livre mesmo com a impressora desligada. Confira visualmente a tinta nos tanques. Quando o contador não vier por IPP, abra **Definições → Contador de Imprimir** no visor.
 
-## Desenvolvimento e testes
+**Verificar jatos** e **Limpar cabeçote** mostram instruções e oferecem a abertura do [Epson Printer Utility](https://download.ebz.epson.net/man/linux/utility.html), se instalado. Procure o pacote opcional para Linux no [centro de downloads da Epson](https://download-center.epson.com/search/?region=BR). Sem o programa, siga o guia pelo visor. A confirmação da operação física ocorre no utilitário ou na impressora. O painel não inicia ciclos de manutenção.
+
+A limpeza consome tinta. Verifique o padrão antes de decidir. Para limpeza intensa, alinhamento e guia de papel, consulte os cuidados no [manual da L4260](https://files.support.epson.com/docid/cpd5/cpd59902.pdf). Consulte também a [avaliação técnica e os limites do suporte Linux](docs/compatibilidade.md).
+
+## Diagnóstico e limites
 
 ```bash
-/usr/bin/python3 -m unittest discover -s tests -v
-/usr/bin/python3 tests/interface.py
-sudo apt install dpkg-dev desktop-file-utils
+painel-l4260 --diagnostico
+lpstat -v
+lpstat -p -d
+lpoptions -p NOME_DA_FILA -l
+```
+
+Substitua `NOME_DA_FILA` pelo nome mostrado no CUPS. Antes de compartilhar saídas de comandos, remova dados da rede, nomes pessoais e títulos dos trabalhos.
+
+| Sintoma | O que verificar |
+| --- | --- |
+| Fila indisponível | Confira `systemctl status cups`, o cadastro da impressora e a conexão. Use Recarregar. |
+| Sem resposta IPP | Ligue o equipamento e confira a rede. Em filas indiretas, selecione uma fila IPP com endereço direto. |
+| Faltam controles de cor | Confira a fila selecionada. Filas IPP podem oferecer apenas o modo de cor. |
+| Trabalho continua na fila | Consulte o estado antes de reenviar. Pausar atua nos trabalhos pendentes. Permissões do CUPS e o estado do trabalho podem impedir ações. |
+| Prévia não abre | Confirme que `pdftoppm` está disponível pelo pacote `poppler-utils`. |
+| Escala personalizada indisponível | Exporte uma cópia plana de PDFs com anotações ou formulários. Escalas maiores que 100% podem cortar conteúdo. |
+
+O painel guarda perfis, layout, tema, seleção e histórico em `$XDG_DATA_HOME/painel-l4260/perfis.sqlite3`, com padrão em `~/.local/share/painel-l4260/`. Mantém até 500 eventos iniciados pelo aplicativo e apresenta os 100 mais recentes da fila. O registro de envio indica aceitação pelo CUPS. A conclusão física depende do equipamento.
+
+## Arquitetura e desenvolvimento
+
+A migração para MVC preserva a entrada `painel.py`, o módulo de impressão e o assistente originais. A interface usa Tkinter e ttk. Consultas de rede e chamadas de impressão rodam em segundo plano, com retorno à janela por uma fila de eventos.
+
+```mermaid
+flowchart LR
+    V["painel.py e app/views"] --> C["app/controllers"]
+    C --> M["app/models"]
+    C --> R["app/repositories"]
+    R --> B[(SQLite)]
+    C --> I["impressora.py"]
+    I --> D["app/drivers"]
+    D --> P["CUPS • ESC/P-R e IPP"]
+    V --> S["app/services • IPP e PDF"]
+    V --> A["manutencao.py"]
+```
+
+```mermaid
+sequenceDiagram
+    participant U as Pessoa
+    participant P as Painel
+    participant C as CUPS
+    U->>P: Escolhe teste e revisa PDF
+    P->>U: Solicita confirmação
+    alt Confirma
+        P->>C: Consulta capacidades atuais
+        P->>C: Envia o PDF com opções validadas
+        C-->>P: Identificador do trabalho
+        P-->>U: Atualiza fila e histórico
+    else Cancela
+        P-->>U: Mantém a prévia
+    end
+```
+
+Para desenvolver, instale as dependências do ZIP, clone o repositório e trabalhe a partir de `develop`. O ramo `main` contém as versões estáveis. Os testes simulam as operações que usam papel ou tinta.
+
+```bash
+sudo apt install git dpkg-dev desktop-file-utils xvfb xauth
+git clone https://github.com/p19091985/painel-l4260.git
+cd painel-l4260
+git switch develop
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
+xvfb-run -a /usr/bin/python3 tests/interface.py
 bash gerar-deb.sh
+bash scripts/verificar-pacote.sh
+bash scripts/gerar-zip.sh
 ```
 
-O teste de interface requer uma sessão gráfica ou Xvfb. Os testes simulam a fila e o utilitário, sem consumir papel ou tinta. A instalação na máquina de destino e o funcionamento físico devem ser conferidos com a impressora. O pacote será gerado em `dist/`.
+O ZIP contém o último commit. O script de teste do DEB usa uma raiz temporária. Ele aceita como argumento opcional o caminho do DEB anterior para testar a atualização. As capturas podem ser reproduzidas com `xvfb-run -a -s "-screen 0 1300x1080x24" /usr/bin/python3 scripts/capturas.py`.
 
-Para remover o aplicativo instalado, use `sudo apt remove painel-l4260`. As preferências gravadas no CUPS permanecem na conta.
+**Contribuições.** Relate a versão da distribuição, o driver e passos para reproduzir o problema. Use exemplos anônimos e testes simulados. Envie uma alteração por tema com commits convencionais em português. Preserve o PDF original e as confirmações das ações físicas.
+
+**Próximos passos.** Validar medidas, duplex e cores em papel, testar outras EcoTank e Printer Applications, ampliar a matriz Debian e Mint e avaliar uma distribuição AppImage. Consulte o [histórico de versões](CHANGELOG.md).

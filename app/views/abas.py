@@ -135,7 +135,7 @@ class Abas:
             if erro:
                 self.estado_fila.configure(text="Falha ao consultar o CUPS. " + erro)
                 self.fila_resumo.configure(text="Fila indisponível")
-                self.estado.configure(text="CUPS sem resposta")
+                self.estado.configure(text="CUPS sem resposta", fg="#c7693c")
             else:
                 atributos, jobs = dados
                 self.operacoes = atributos.get("operations-supported", [])
@@ -160,7 +160,12 @@ class Abas:
                 self.fila_resumo.configure(
                     text=f"{n} trabalho" + (" pendente" if n == 1 else "s pendentes")
                 )
-                self.estado.configure(text=f"CUPS • {estado}")
+                self.estado.configure(
+                    text=f"CUPS • {estado}",
+                    fg="#c7693c"
+                    if avisos or estado == "Pausada"
+                    else ("#57d9b0" if self.escuro else "#116b58"),
+                )
             self.botoes_job()
 
         self.consultar("jobs", lambda: cups.fila_atual(nome), pronto)
@@ -311,7 +316,7 @@ class Abas:
         self.acoes.append(self.imprime_pdf)
         botao(linha, "Exportar PDF…", self.exportar_pdf).pack(side="left", padx=6)
         botao(linha, "Ampliar", self.ampliar, "link").pack(side="left")
-        self.virar = botao(linha, "Ver verso", self.outra_pagina, "link")
+        self.virar = botao(p, "Ver verso", self.outra_pagina, "link")
 
     def mudar_teste(self, *_):
         if not self.lista_pdf.selection():
@@ -328,10 +333,11 @@ class Abas:
         codigo, pagina = self.codigo, self.pagina
         if codigo == "duplex":
             self.virar.configure(text="Ver verso" if pagina == 1 else "Ver frente")
-            self.virar.pack(side="left")
+            self.virar.pack(anchor="w")
         else:
             self.virar.pack_forget()
         self.instrucao.configure(text=pdf.TESTES[codigo][1])
+        self.recalcular()
         self.miniatura = None
         self.atualizar()
 

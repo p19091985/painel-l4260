@@ -1,0 +1,47 @@
+# Compatibilidade e validação da versão 1.2.0
+
+## Ambiente avaliado
+
+No Ubuntu 26.04.1 LTS, em amd64 e Python 3.14, a L4260 em rede respondeu à consulta IPP. O CUPS disponibilizou três filas do mesmo equipamento. O painel descobriu as três e consultou as preferências sem exigir um nome fixo. A gravação e a releitura com `lpoptions` usaram uma pasta de conta descartável.
+
+| Fila | Leitura feita | Limites |
+| --- | --- | --- |
+| ESC/P-R 1.8.7-1, protocolo socket | 21 combinações de papel e qualidade, 26 formatos, dois modos de cor, três opções de verso, três ajustes numéricos e 114 restrições do PPD | A presença de uma fila não garante que o pacote atual ainda liste o modelo para um novo cadastro. |
+| IPP Everywhere | Formato de mídia, tipo, cor, qualidade e lados pelos atributos IPP | A disponibilidade conjunta depende da impressora. |
+| Classe automática | Capacidades IPP do CUPS mesmo sem acesso a um PPD pela linha de comando | O endereço do equipamento pode estar oculto. A consulta direta e o Web Config exigem outra fila com host acessível. |
+
+A integração contínua executa testes simulados em Ubuntu 24.04. O DEB é independente de arquitetura e usa pacotes da distribuição. Debian 12 ou superior e Mint 22 são alvos de compatibilidade, sujeitos às dependências locais. A instalação nessas duas distribuições ainda requer validação.
+
+## Comparação com o software da Epson
+
+O [manual da L4260](https://files.support.epson.com/docid/cpd5/cpd59902.pdf) descreve as preferências do Windows a partir da página 70, as tarefas de manutenção e a consulta do contador no visor na página 188. O [manual ESC/P-R para Linux](https://download.ebz.epson.net/man/linux/escpr.html) orienta consultar as opções específicas de cada modelo pelo CUPS.
+
+| Função | Implementação e critério |
+| --- | --- |
+| Papel e qualidade | O ESC/P-R combina tipo e qualidade em MediaType. A interface só oferece os sufixos presentes para o tipo escolhido. Tamanhos sem margens são opções do driver. |
+| Cor e economia | O controle de brilho, contraste e saturação só aparece na fila ESC/P-R compatível. A opção econômica de qualidade depende de DRAFT. O perfil econômico reduz o uso de papel com duas páginas por folha e escolhe monocromático, sem garantir economia de tinta. |
+| ICC, gama, densidade, resolução, modo silencioso e impressão bidirecional | O PPD ESC/P-R avaliado não expôs controles independentes para esses recursos. A prévia ilustra os ajustes de cor. Não simula prova ICC. |
+| Escala | A cópia vetorial temporária é dimensionada em torno do centro da página com pikepdf. A folha conserva suas dimensões. O modo de ajuste à página é enviado ao CUPS. |
+| Trabalhos | Ações condicionadas às operações anunciadas pelo servidor e ao estado atual. Uma nova leitura verifica a fila e o trabalho antes da ação. A autorização final cabe ao CUPS. |
+| Estado da impressora | Get-Printer-Attributes com tempo limite. A consulta real retornou estado, quatro estimativas de tinta e firmware. Não retornou contador ou caixa de manutenção. Dados ausentes e níveis desconhecidos não viram valores zero. |
+| Verificação de jatos e limpeza | O [Epson Printer Utility](https://download.ebz.epson.net/man/linux/utility.html) descreve as funções na janela gráfica. Não foi encontrada uma interface documentada para dispará-las diretamente nesta L4260 pela rede. A abertura do programa exige confirmação. |
+| Limpeza intensa, alinhamento e roletes | Orientações do visor. Confira [limpeza intensa](https://files.support.epson.com/docid/cpd5/cpd59902/source/printers/source/ink_functions/tasks/et2850_l4260/power_cleaning_lcd_et2850.html), [limpeza comum](https://files.support.epson.com/docid/cpd5/cpd59902/source/printers/source/ink_functions/tasks/et2850_l4260/cleaning_head_lcd_et2850.html) e [guia de papel](https://files.support.epson.com/docid/cpd5/cpd59902/source/printers/source/ink_functions/tasks/et2850_l4260/cleaning_paper_guide_et2850.html). |
+
+## Decisões técnicas
+
+- **CUPS e IPP.** A interface diferencia o estado da fila do estado físico. Quando a fila socket tem o mesmo host que uma fila IPP, usa o endereço IPP cadastrado. Sem esse par, tenta o caminho de impressão IPP convencional no mesmo host. O painel não envia comandos de manutenção à porta socket. Consulte [opções de impressão do CUPS](https://openprinting.github.io/cups/doc/options.html), [lpoptions](https://openprinting.github.io/cups/doc/man-lpoptions.html) e [operações IPP do CUPS](https://openprinting.github.io/cups/doc/spec-ipp.html).
+- **ESC/P2, escputil e Gutenprint.** A documentação do [escputil do Gutenprint](https://manpages.debian.org/unstable/escputil/escputil.1.en.html) descreve comandos para impressoras Stylus e acesso direto ao dispositivo em operações de leitura. Isso não comprova compatibilidade com a L4260 em rede. O painel não testa sequências proprietárias.
+- **SNMP.** A [Printer MIB v2](https://www.rfc-editor.org/info/rfc3805/) prevê informações de suprimentos e contadores. Não houve validação de objetos SNMP neste equipamento. A implementação usa IPP sem varredura de rede nem credenciais SNMP.
+- **Compatibilidade futura.** A consulta IPP usa atributos do servidor sem depender do PPD. Uma Printer Application que exponha uma fila compatível pode usar esse caminho. Essa combinação ainda precisa de teste específico.
+- **AppImage.** É viável empacotar o interpretador, Tcl/Tk, bibliotecas gráficas, pikepdf e os componentes de renderização. A conexão com o CUPS da máquina, os drivers, o utilitário da Epson e a compatibilidade de bibliotecas nativas continuam externos ou exigem testes por distribuição e arquitetura. A versão atual oferece DEB e ZIP.
+
+## O que foi testado
+
+- Abertura da interface em Xvfb, inclusive em janela de 700 × 500, troca de tema, seleção das três filas reais e leitura de dados da impressora.
+- Gravação e releitura de preferências com diretório temporário, recuperação de valores anteriores, alterações externas, importação de JSON, persistência SQLite e restrições de combinações.
+- Renderização das 17 páginas dos 16 testes, incluindo o verso. Comparação byte a byte do arquivo original. Simulação de parâmetros de impressão, cancelamento, retenção, retomada, falha de rede e ausência do programa da Epson.
+- Instalação do pacote anterior, atualização, abertura e remoção em raiz isolada. A janela foi aberta sem privilégios administrativos.
+
+## Validação física pendente
+
+Nenhum trabalho foi enviado à impressora nos ensaios. Para uma validação manual posterior, confirme individualmente o envio do teste escolhido. Confira em papel o comprimento da régua, as margens, a qualidade, a frente e o verso. Para diagnóstico dos jatos, siga o [procedimento oficial](https://files.support.epson.com/docid/cpd5/cpd59902/source/troubleshooting/tasks/et2850_l4260/checking_product_et2850.html). O aplicativo da Epson estava ausente no ambiente avaliado e a integração de abertura foi simulada.

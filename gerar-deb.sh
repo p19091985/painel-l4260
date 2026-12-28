@@ -34,7 +34,7 @@ Icon=painel-l4260
 Terminal=false
 Categories=Settings;HardwareSettings;Printing;
 Keywords=Epson;CUPS;L4260;Impressora;
-StartupWMClass=PainelL4260
+StartupWMClass=Painell4260
 END
 cat > "$p"/usr/share/icons/hicolor/scalable/apps/painel-l4260.svg <<'END'
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 50 50">
@@ -55,6 +55,6 @@ while IFS= read -r -d '' arquivo; do
     install -D -m 644 "$arquivo" "$appdir/$arquivo"
 done < <(find app -type f \( -name '*.py' -o -name '*.test' \) -print0)
 mkdir -p "$p/usr/share/painel-l4260/docs"
-install -m 644 docs/*.png "$p/usr/share/painel-l4260/docs/"
+install -m 644 docs/*.png docs/*.md "$p/usr/share/painel-l4260/docs/"
 desktop-file-validate "$p/usr/share/applications/painel-l4260.desktop"
 dpkg-deb --root-owner-group -Zgzip --build "$p" "$out/painel-l4260_${versao}_all.deb"

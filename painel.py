@@ -22,6 +22,7 @@ from app.views.estilo import (
     BRANCO,
     CINZA,
     CORES,
+    ESCURO,
     FORMATOS,
     FUNDO,
     GELO,
@@ -732,8 +733,9 @@ class Painel(Abas):
         except ValueError as ex:
             nota = str(ex)
             cor = "#a94117"
-        from app.views.estilo import ESCURO
 
+        if nota != self.perfil["text"]:
+            self.recalcular()
         self.perfil.configure(text=nota, fg=ESCURO.get(cor, cor) if self.escuro else cor)
         self.legenda.configure(
             text=FORMATOS.get(d["PageSize"], d["PageSize"]).split("   ")[0]
@@ -769,17 +771,25 @@ class Painel(Abas):
             )
             self.nota_previa.configure(text="Miniatura do PDF original")
         else:
-            self.nota_previa.configure(text="Prévia ilustrativa")
             self.desenhar({**dict.fromkeys(imp.AJUSTES, "0"), **d})
             layout = self.documento()
-            self.nota_previa.configure(text="Prévia ilustrativa  •  " + layout["orientacao"])
+            escala = layout["escala"] if layout["ajuste"] == AJUSTES[2] else ""
+            rodape = "Prévia ilustrativa  •  " + layout["orientacao"]
+            if escala and escala.isascii() and escala.isdigit() and len(escala) <= 3:
+                rodape = (
+                    "Escala de "
+                    + escala
+                    + "%"
+                    + ("  •  Pode haver cortes" if int(escala) > 100 else "")
+                )
+            self.nota_previa.configure(text=rodape)
             self.resumo.configure(
                 text=self.resumo["text"]
                 + "\n"
                 + layout["paginas"]
                 + " pág./folha   •   "
                 + layout["copias"][:3]
-                + " cópia(s)"
+                + (" cópia" if layout["copias"] == "1" else " cópias")
             )
         for i, b in enumerate(self.abas):
             ativo = i == self.aba_atual

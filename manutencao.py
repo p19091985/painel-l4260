@@ -88,5 +88,5 @@ GUIAS = {
     "Limpeza intensa": "Use somente após seguir o diagnóstico da Epson. Verifique visualmente se cada tanque tem ao menos um terço da capacidade. O procedimento consome bastante tinta e reduz a vida das almofadas. No visor, abra Manutenção → Limpeza intensa e leia os avisos antes de confirmar. Aguarde ao menos 12 horas antes de repetir.",
     "Alinhar cabeçote": "Carregue papel comum A4. No visor, abra Manutenção → Alinhamento do cabeçote. Escolha o alinhamento indicado para a falha e confirme no visor. Examine o padrão e informe os números solicitados.",
     "Limpar roletes": "Coloque papel comum A4. No visor, selecione Manutenção → Limpeza do guia de papel. Confirme no equipamento e repita se ainda houver manchas. Não use lenços dentro da impressora.",
-    "Tinta e contadores": "Confira as janelas dos tanques. A leitura IPP é uma estimativa. Consulte o total de folhas no Epson Printer Utility se o equipamento o informar ou veja a folha de estado pelo visor. Se houver aviso de almofada, procure o suporte da Epson.",
+    "Tinta e contadores": "Confira as janelas dos tanques. A leitura IPP é uma estimativa. Para ver o total de impressões no visor da L4260, abra Definições → Contador de Imprimir. O Epson Printer Utility também pode informar a contagem de folhas. Se houver aviso de almofada, procure o suporte da Epson.",
 }

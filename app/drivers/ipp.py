@@ -28,7 +28,21 @@ FORMATOS = {
     "na_govt-letter_8x10in": "8x10",
     "oe_8x-10.borderless_8x10in": "T8x10",
     "oe_letter.borderless_8.5x11in": "TLetter",
-    "na_number-10_4.125in": "ENV10",
+    "oe_photo-l_3.5x5in": "L",
+    "oe_3.-5x-5.borderless_3.5x5in": "TL",
+    "om_a-6.borderless_105x148mm": "TA6",
+    "om_env-10.borderless_104.77x241.3mm": "TENV10",
+    "na_executive_7.25x10.5in": "NAExecutivo",
+    "oe_executive.borderless_7.25x10.5in": "TNAExecutivo",
+    "na_foolscap_8.5x13in": "NAFolio",
+    "oe_fan-fold-german-legal.borderless_8.5x13in": "TNAFolio",
+    "om_folio-sp_215x315mm": "FolioSP",
+    "om_folio-sp.borderless_215x315mm": "TFolioSP",
+    "oe_legal.borderless_8.5x14in": "TLegal",
+    "na_oficio_8.5x13.4in": "Oficio",
+    "om_oficio.borderless_215.9x340.36mm": "TOficio",
+    "na_invoice_5.5x8.5in": "Statement",
+    "oe_statement.borderless_5.5x8.5in": "TStatement",
     "na_number-10_4.125x9.5in": "ENV10",
     "iso_dl_110x220mm": "EnvDL",
     "iso_c6_114x162mm": "ENVC6",
@@ -81,11 +95,10 @@ def adaptar(atributos, padroes):
         v = str(locais.get(chave, atributos.get(chave + "-default", "")))
         return op, op.get(v, next(iter(op.values())))
 
-    formatos = {
-        k: FORMATOS.get(k, k)
-        for k in atributos.get("media-supported", [])
-        if not k.startswith("custom_")
-    }
+    lista = atributos.get("media-supported", [])
+    if isinstance(lista, str):
+        lista = [lista]
+    formatos = {k: FORMATOS.get(k, k) for k in lista if not k.startswith("custom_")}
     tamanhos, tamanho = valores("media", formatos)
     tipos, tipo = valores("media-type", PAPEIS)
     qualidades, qualidade = valores("print-quality", QUALIDADES)

@@ -41,7 +41,25 @@ FORMATOS = {
     "ENV10": "Envelope nº 10",
     "ENVC6": "Envelope C6",
     "Postcard": "Cartão postal",
+    "TPostcard": "Cartão postal sem margens",
+    "L": "9 × 13 cm (L)",
+    "TL": "9 × 13 cm sem margens",
+    "2L": "13 × 18 cm (2L)",
+    "T2L": "13 × 18 cm sem margens",
+    "8x10": "20 × 25 cm",
+    "T8x10": "20 × 25 cm sem margens",
+    "4X7": "10 × 18 cm",
+    "T4X7": "10 × 18 cm sem margens",
+    "INDEX5": "Ficha 13 × 20 cm",
+    "NAExecutivo": "Executivo",
+    "NAFolio": "Fólio americano",
+    "FolioSP": "Fólio",
+    "Oficio": "Ofício",
+    "Statement": "Meia carta",
 }
+
+for nome in ("A6", "ENV10", "NAExecutivo", "NAFolio", "FolioSP", "Legal", "Oficio", "Statement"):
+    FORMATOS["T" + nome] = FORMATOS[nome].split("   ")[0] + " sem margens"
 
 
 def dividir(s):
