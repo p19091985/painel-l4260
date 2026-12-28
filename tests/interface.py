@@ -91,6 +91,15 @@ with mock.patch.object(man,"localizar",return_value="/usr/bin/epson-printer-util
     iniciar.assert_called_once_with()
     a.demo=False
 assert len(prints)==1
+assert a.aba_atual==3 and a.teste_png.height()==298
+selecionar("PageSize","4X6FULL")
+selecionar("papel","PMPHOTO")
+antes=a.dados()
+a.teste_aba.invoke();esperar()
+assert len(prints)==2
+assert {"PageSize=A4","MediaType=PLAIN_NORMAL","Duplex=None","print-scaling=none"} <= set(prints[-1])
+assert prints[-1][-1]==str(imp.TESTE) and a.dados()==antes
+a.desfazer()
 imp.executar=lambda *a: (_ for _ in ()).throw(RuntimeError("no printer"))
 a.recarregar()
 for i in range(20):r.update();time.sleep(.01)

@@ -46,7 +46,7 @@ cat > "$p"/usr/bin/painel-l4260 <<'END'
 exec /usr/bin/python3 -B /usr/share/painel-l4260/painel.py "$@"
 END
 chmod 755 "$p"/usr/bin/painel-l4260
-install -m 644 README.md Teste_de_impressao_A4.pdf painel.py impressora.py manutencao.py "$p/usr/share/painel-l4260/"
+install -m 644 README.md Teste_de_impressao_A4.pdf teste-a4.png painel.py impressora.py manutencao.py "$p/usr/share/painel-l4260/"
 mkdir -p "$p/usr/share/painel-l4260/docs"
 install -m 644 docs/*.png "$p/usr/share/painel-l4260/docs/"
 desktop-file-validate "$p/usr/share/applications/painel-l4260.desktop"

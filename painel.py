@@ -101,7 +101,8 @@ class Painel:
         self.preview.pack(padx=7,pady=(10,0))
         self.legenda=label(resumo,"",14,True);self.legenda.pack(pady=(1,6))
         self.resumo=label(resumo,"",12,False,CINZA,wraplength=226);self.resumo.pack()
-        label(resumo,"Prévia ilustrativa",11,False,CINZA).pack(side="bottom",pady=13)
+        self.nota_previa=label(resumo,"Prévia ilustrativa",11,False,CINZA)
+        self.nota_previa.pack(side="bottom",pady=13)
         container=box(corpo,BRANCO);container.pack(side="left",fill="both",expand=True,padx=18,pady=16)
         for i in range(4):self.telas.append(box(container))
         self.principal();self.cores();self.fila();self.manutencao()
@@ -110,23 +111,30 @@ class Painel:
         self.preencher(self.base);self.recarregar()
 
     def redimensionar(self,e):
-        h=max(484,e.height)
-        if e.height<484:self.scroll.pack(side="right",fill="y")
+        self.dimensoes(e.width,e.height)
+    def dimensoes(self,largura,altura):
+        minimo=552 if self.aba_atual==3 and largura<820 else 504 if self.aba_atual==3 else 484
+        h=max(minimo,altura)
+        if altura<minimo:self.scroll.pack(side="right",fill="y")
         else:self.scroll.pack_forget()
-        self.cv.itemconfigure(self.item,width=e.width,height=h)
-        self.cv.configure(scrollregion=(0,0,e.width,h))
-        self.aviso.configure(wraplength=max(70,e.width-520))
-        for l in self.dicas:l.configure(wraplength=max(260,e.width-365))
+        self.cv.itemconfigure(self.item,width=largura,height=h)
+        self.cv.configure(scrollregion=(0,0,largura,h))
+        self.aviso.configure(wraplength=max(70,largura-520))
+        for l in self.dicas:l.configure(wraplength=max(260,largura-365))
     def rolar(self,e,d):
         if e.widget.winfo_class() not in ("TCombobox","Listbox"):self.cv.yview_scroll(d,"units")
     def abrir(self,n):
+        self.aba_atual=n
         if n==3:self.detectar()
+        if not self.inicializando:self.atualizar()
         for i,(bt,tela) in enumerate(zip(self.abas,self.telas)):
             if n==i:
                 tela.pack(fill="both",expand=True,padx=22,pady=16)
             else:tela.pack_forget()
             bt.configure(bg=GELO if i==n else BRANCO,fg=AZUL if i==n else CINZA)
         self.cv.yview_moveto(0)
+        if not self.inicializando:
+            self.dimensoes(self.cv.winfo_width(),self.cv.winfo_height())
     def dica(self,p,s):
         l=label(p,s,12,False,CINZA,justify="left",wraplength=460)
         l.pack(anchor="w",pady=(4,7));self.dicas.append(l)
@@ -181,6 +189,8 @@ class Painel:
     def manutencao(self):
         p = self.telas[3]
         self.utilitario = None
+        self.teste_png = tk.PhotoImage(file=str(imp.TESTE.with_name("teste-a4.png")))
+        self.aba_atual = 0
         label(p,"Manutenção",18,True).pack(anchor="w")
         self.situacao = label(p,"",12,True,CINZA)
         self.situacao.pack(anchor="w",pady=(5,10))
@@ -202,11 +212,19 @@ class Painel:
             b.pack(anchor="w")
             self.botoes_manutencao[key] = b
             label(linha,funcao+"   •   "+menu,12,False,CINZA).pack(anchor="w",padx=15)
-        self.dica(p,"Escolha uma tarefa para ver as etapas. A confirmação final é feita no utilitário da Epson ou na própria L4260.")
+        self.dica(p,"Confirme a tarefa no utilitário da Epson ou no visor da L4260.")
         box(p,LINHA,height=1).pack(fill="x",pady=8)
         label(p,"Como avaliar o teste",14,True).pack(anchor="w")
-        self.dica(p,"Linhas completas dispensam limpeza. Se houver falhas, faça uma limpeza e confira o padrão. Sem melhora após três ciclos, desligue a L4260 e aguarde pelo menos 12 horas.")
-        botao(p,"Obter Epson Printer Utility…",self.obter).pack(anchor="w",pady=(4,0))
+        self.dica(p,"Só limpe se houver falhas. Sem melhora após três ciclos, desligue a L4260 e aguarde ao menos 12 horas.")
+        botao(p,"Obter Epson Printer Utility…",self.obter).pack(anchor="w",pady=(0,3))
+        box(p,LINHA,height=1).pack(fill="x",pady=7)
+        label(p,"Página de teste A4",14,True).pack(anchor="w")
+        self.dica(p,"Confira cores, nitidez e escala. Para diagnosticar os jatos, use Verificar jatos.")
+        linha=box(p)
+        linha.pack(fill="x")
+        self.teste_aba=botao(linha,"Imprimir folha…",lambda:self.imprimir(True),"principal")
+        self.teste_aba.pack(side="left")
+        botao(linha,"Abrir PDF",lambda:webbrowser.open(imp.TESTE.as_uri()),"link").pack(side="left",padx=4)
         self.detectar()
 
     def detectar(self):
@@ -338,6 +356,7 @@ class Painel:
         for k in imp.AJUSTES:self.numeros[k].configure(text=d[k])
         ok=self.online and not self.ocupado
         for w in self.acoes:w.configure(state="normal" if ok else "disabled")
+        self.teste_aba.configure(state="normal" if ok else "disabled",bg=AZUL if ok else "#dee7f1")
         self.aplicar.configure(state="normal" if ok and mudou else "disabled",bg=AZUL if ok and mudou else "#dee7f1")
         self.acoes[-1].configure(bg=AZUL if ok else "#dee7f1")
         self.reverter.configure(state="normal" if mudou and not self.ocupado else "disabled")
@@ -350,7 +369,16 @@ class Painel:
         self.perfil.configure(text="Perfil do driver    /    "+d["MediaType"])
         self.legenda.configure(text=d["PageSize"]+"   •   "+QUAL.get(q,q))
         self.resumo.configure(text=CORES.get(d["Ink"],d["Ink"])+"\n"+LADOS.get(d["Duplex"],""))
-        self.desenhar(d)
+        if self.aba_atual==3:
+            self.preview.delete("all")
+            self.preview.create_rectangle(0,0,238,308,fill="#e6edf5",width=0)
+            self.preview.create_image(119,154,image=self.teste_png)
+            self.legenda.configure(text="Teste A4   •   1 página")
+            self.resumo.configure(text="Papel comum  •  "+CORES.get(d["Ink"],d["Ink"])+"\nSomente frente  •  100%")
+            self.nota_previa.configure(text="Miniatura do PDF original")
+        else:
+            self.nota_previa.configure(text="Prévia ilustrativa")
+            self.desenhar(d)
     def desenhar(self,d):
         c=self.preview;c.delete("all")
         def cor(hexadecimal):
@@ -432,13 +460,16 @@ class Painel:
     def imprimir(self,teste):
         if self.ocupado or not self.online:return
         d=self.dados()
-        if teste and (d["PageSize"]!="A4" or not d["MediaType"].startswith("PLAIN_")):
-            msg.showinfo("Teste A4","Selecione A4 e Papel comum na aba Principal. O teste usa uma folha de papel comum.");return
+        if teste:
+            d["PageSize"]="A4"
+            d["Duplex"]="None"
+            if not d["MediaType"].startswith("PLAIN_"):
+                d["MediaType"]="PLAIN_NORMAL"
         arquivo=imp.TESTE if teste else filedialog.askopenfilename(title="Escolha um PDF",filetypes=[("Documento PDF","*.pdf *.PDF")])
         if not arquivo:return
         a,b=dividir(d["MediaType"])
         resumo="Enviar uma cópia para "+imp.FILA+"?\n\n"+Path(arquivo).name+"\n"+d["PageSize"]+" • "+PAPEIS.get(a,a)+" • "+QUAL.get(b,b)+"\n"+CORES.get(d["Ink"],d["Ink"])+" • "+("Somente frente" if teste else LADOS.get(d["Duplex"],d["Duplex"]))
-        resumo+="\n\n"+("O teste usa uma folha A4 em tamanho real." if teste else "Todas as páginas do PDF serão enviadas.")
+        resumo+="\n\n"+("Coloque papel comum A4. A folha será impressa a 100%. Seus ajustes salvos serão preservados." if teste else "Todas as páginas do PDF serão enviadas.")
         if not msg.askyesno("Confirmar impressão",resumo,default=msg.NO):return
         self.tarefa(lambda:imp.imprimir(d,arquivo,teste),lambda r:msg.showinfo("Enviado à fila","O CUPS recebeu o trabalho.\n\n"+r))
     def fechar(self):

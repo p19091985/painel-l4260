@@ -32,7 +32,7 @@ Em **Impressão e fila**, o Web Config usa o endereço de rede da fila local con
 ## Impressão e ajustes
 
 1. Coloque papel comum A4. Selecione qualidade alta, impressão colorida e somente frente. Comece com brilho, contraste e saturação em zero.
-2. Clique em **Imprimir teste A4** e confirme. A régua impressa deve medir 10 cm. A prévia é ilustrativa.
+2. Na aba **Manutenção**, confira a miniatura da [página de teste A4](Teste_de_impressao_A4.pdf), use **Abrir PDF** para ampliar ou **Imprimir folha** para imprimir. O botão **Imprimir teste A4** também está disponível em todas as abas. O teste usa A4 comum, só frente, e preserva as preferências salvas. Se o papel selecionado for especial, usa qualidade normal para papel comum. A régua impressa deve medir 10 cm. A prévia é ilustrativa.
 3. **Aplicar** salva as alterações na conta atual. **Reverter** descarta edições pendentes. Em **Impressão e fila**, use **Recuperar ajustes anteriores** e depois **Aplicar** para recuperar os valores anteriores à última gravação da sessão.
 4. Para enviar um documento com os ajustes exibidos, use **Escolher PDF para imprimir**. O painel solicita confirmação antes de enviar todas as páginas. Confira a fila antes de reenviar se houver demora.
 
