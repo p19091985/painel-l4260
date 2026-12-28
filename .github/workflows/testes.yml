@@ -1,0 +1,24 @@
+name: Testes e pacote
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  painel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk python3-cups python3-pil python3-pil.imagetk python3-pikepdf python3-reportlab cups-client cups-ipp-utils poppler-utils desktop-file-utils xvfb xauth fonts-dejavu-core xdg-utils
+      - name: Executar testes sem impressora
+        run: |
+          xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
+          xvfb-run -a /usr/bin/python3 tests/interface.py
+      - name: Validar DEB e ZIP
+        run: |
+          bash gerar-deb.sh
+          bash scripts/verificar-pacote.sh
+          bash scripts/gerar-zip.sh
+          unzip -t dist/*.zip
