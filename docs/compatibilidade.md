@@ -10,7 +10,13 @@ No Ubuntu 26.04.1 LTS, em amd64 e Python 3.14, a L4260 em rede respondeu à cons
 | IPP Everywhere | Formato de mídia, tipo, cor, qualidade e lados pelos atributos IPP | A disponibilidade conjunta depende da impressora. |
 | Classe automática | Capacidades IPP do CUPS mesmo sem acesso a um PPD pela linha de comando | O endereço do equipamento pode estar oculto. A consulta direta e o Web Config exigem outra fila com host acessível. |
 
-A integração contínua executa testes simulados em Ubuntu 24.04. O DEB é independente de arquitetura e usa pacotes da distribuição. Debian 12 ou superior e Mint 22 são alvos de compatibilidade, sujeitos às dependências locais. A instalação nessas duas distribuições ainda requer validação.
+A integração contínua executa testes simulados em Ubuntu 24.04. O DEB é independente de arquitetura e usa pacotes da distribuição. O Debian 13 também passou nos testes de instalação e interface descritos abaixo. A instalação no Debian 12 e no Linux Mint 22 ainda requer validação.
+
+### Instalação no Debian 13
+
+Em um contêiner Debian GNU/Linux 13 (trixie) amd64, o APT instalou o DEB original 1.1.0 e o atualizou para 1.2.0 usando as dependências da distribuição. O arquivo de menu passou no `desktop-file-validate`. A interface do pacote abriu em Xvfb com uma conta sem privilégios administrativos.
+
+Os 24 testes automatizados e o roteiro gráfico do ZIP publicado passaram nesse mesmo ambiente. Após a remoção do pacote, o executável saiu do sistema e o banco de perfis criado pelo teste permaneceu no diretório da conta. O ensaio usou uma tela virtual e operações simuladas, sem conexão com uma impressora no contêiner.
 
 ## Comparação com o software da Epson
 
@@ -45,3 +51,27 @@ O [manual da L4260](https://files.support.epson.com/docid/cpd5/cpd59902.pdf) des
 ## Validação física pendente
 
 Nenhum trabalho foi enviado à impressora nos ensaios. Para uma validação manual posterior, confirme individualmente o envio do teste escolhido. Confira em papel o comprimento da régua, as margens, a qualidade, a frente e o verso. Para diagnóstico dos jatos, siga o [procedimento oficial](https://files.support.epson.com/docid/cpd5/cpd59902/source/troubleshooting/tasks/et2850_l4260/checking_product_et2850.html). O aplicativo da Epson estava ausente no ambiente avaliado e a integração de abertura foi simulada.
+
+## Conferência da origem 1.1.0
+
+O ZIP e o TAR.GZ da distribuição original contêm os mesmos 16 arquivos. Ambos passaram na verificação de integridade. Um clone temporário do bundle passou em `git fsck --full`. Cada arquivo versionado foi comparado com o arquivo correspondente de cada distribuição.
+
+| Etapa | Commit no bundle original | Commit na cópia pública |
+| --- | --- | --- |
+| Painel inicial | `e7077e7b62400505a90b5611efae69a8e0f2709b` | [32f6726](https://github.com/p19091985/painel-l4260/commit/32f67269edc3f1b5288f8d9cae2788f2cfe05c6a) |
+| Prévia e impressão A4, tag `v1.1.0` | `07fe11cb90fb1eaa395b4107a223fd1c1bdf5693` | [65718ad](https://github.com/p19091985/painel-l4260/commit/65718ad2d9a0630a7a1a28662a3cf77874b15fa6) |
+
+Em cada par, a única diferença de conteúdo são duas linhas de `tests/test_manutencao.py`. A versão pública usa endereços reservados para documentação. Os dois commits originais continuam disponíveis no bundle. O instalador da release 1.1.0 é idêntico ao enviado na distribuição original. O PDF permanece idêntico nas duas versões do DEB e no ZIP de fontes da versão 1.2.0.
+
+Para conferir a origem com uma cópia do bundle na raiz do repositório, execute os comandos abaixo. Eles apenas leem os arquivos.
+
+```bash
+git bundle verify painel-l4260.bundle
+git bundle list-heads painel-l4260.bundle
+sha256sum painel-l4260.bundle Teste_de_impressao_A4.pdf
+```
+
+| Arquivo de origem | SHA-256 |
+| --- | --- |
+| `painel-l4260.bundle` | `8caeb7b8dda6d04559aafb0b6e811be6c36f01b0ffd3f0fe8b9e88b72f505996` |
+| `Teste_de_impressao_A4.pdf` | `69e697c43dacaca4ee8056347b9e2fa1d8fcb4506700df16ffd66775a4fd1834` |
