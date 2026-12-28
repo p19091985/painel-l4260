@@ -1,0 +1,5 @@
+# Prefira pacotes da distribuição. Tk, CUPS, ipptool e Poppler são externos.
+Pillow>=9
+pycups>=2.0
+reportlab>=3.6
+pikepdf>=5

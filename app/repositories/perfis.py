@@ -14,12 +14,7 @@ def local():
 
 
 def validar(nome, opcoes):
-    if (
-        not isinstance(nome, str)
-        or not nome.strip()
-        or len(nome) > 80
-        or not nome.isprintable()
-    ):
+    if not isinstance(nome, str) or not nome.strip() or len(nome) > 80 or not nome.isprintable():
         raise ValueError("Use um nome de perfil entre 1 e 80 caracteres.")
     if (
         not isinstance(opcoes, dict)
@@ -67,21 +62,14 @@ class Repositorio:
             )
 
     def ler(self, chave, padrao=None):
-        linha = self.db.execute(
-            "SELECT valor FROM preferencias WHERE chave=?", (chave,)
-        ).fetchone()
+        linha = self.db.execute("SELECT valor FROM preferencias WHERE chave=?", (chave,)).fetchone()
         return json.loads(linha[0]) if linha else padrao
 
     def nomes(self):
-        return [
-            linha[0]
-            for linha in self.db.execute("SELECT nome FROM perfis ORDER BY nome")
-        ]
+        return [linha[0] for linha in self.db.execute("SELECT nome FROM perfis ORDER BY nome")]
 
     def abrir(self, nome):
-        linha = self.db.execute(
-            "SELECT opcoes FROM perfis WHERE nome=?", (nome,)
-        ).fetchone()
+        linha = self.db.execute("SELECT opcoes FROM perfis WHERE nome=?", (nome,)).fetchone()
         if not linha:
             raise ValueError("Selecione um perfil disponível.")
         return json.loads(linha[0])
@@ -138,9 +126,7 @@ class Repositorio:
                 raise ValueError
             return validar(conteudo["nome"], conteudo["opcoes"])
         except (KeyError, ValueError, RecursionError) as exc:
-            raise ValueError(
-                "Selecione um perfil JSON exportado pelo Painel L4260."
-            ) from exc
+            raise ValueError("Selecione um perfil JSON exportado pelo Painel L4260.") from exc
 
     def registrar(self, fila, trabalho, evento):
         with self.db:
@@ -148,9 +134,7 @@ class Repositorio:
                 "INSERT INTO historico(fila,trabalho,evento) VALUES (?,?,?)",
                 (fila, trabalho, evento),
             )
-            self.db.execute(
-                "DELETE FROM historico WHERE id <= (SELECT MAX(id)-500 FROM historico)"
-            )
+            self.db.execute("DELETE FROM historico WHERE id <= (SELECT MAX(id)-500 FROM historico)")
 
     def historico(self, fila):
         return self.db.execute(

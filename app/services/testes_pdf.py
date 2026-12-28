@@ -67,7 +67,6 @@ MONO = {
     "margens",
     "regua",
     "duplex",
-    "economico",
     "preto",
 }
 
@@ -81,9 +80,7 @@ def _texto(c, x, y, texto, tamanho=10, fonte="Helvetica"):
 def _amostras(c, codigo):
     cores = list(CORES.values()) + [(0, 1, 1, 0), (1, 0, 1, 0), (1, 1, 0, 0)]
     if codigo == "cor":
-        for i, (cor, nome) in enumerate(
-            zip(cores, [*CORES, "vermelho", "verde", "azul"])
-        ):
+        for i, (cor, nome) in enumerate(zip(cores, [*CORES, "vermelho", "verde", "azul"])):
             y = 217 - i * 26
             _texto(c, 20, y + 6, nome.capitalize())
             for j, nivel in enumerate((1, 0.75, 0.5, 0.25)):
@@ -190,9 +187,7 @@ def _pagina(c, codigo, face):
             _texto(c, 20, y, f"{largura:g} pt".replace(".", ","))
             c.setLineWidth(largura)
             for j in range(25):
-                c.line(
-                    45 * mm, (y - 10 + j * 0.8) * mm, 100 * mm, (y - 10 + j * 0.8) * mm
-                )
+                c.line(45 * mm, (y - 10 + j * 0.8) * mm, 100 * mm, (y - 10 + j * 0.8) * mm)
                 c.line(
                     (110 + j * 0.8) * mm,
                     (y - 10) * mm,
@@ -249,9 +244,7 @@ def gerar(codigo, destino):
     """Copia o original sem conversão. Cada outro teste é gerado sob demanda."""
     titulo = TESTES[codigo][0]
     destino = Path(destino)
-    if destino.resolve() == ORIGINAL.resolve() or (
-        destino.exists() and destino.samefile(ORIGINAL)
-    ):
+    if destino.resolve() == ORIGINAL.resolve() or (destino.exists() and destino.samefile(ORIGINAL)):
         raise ValueError("Escolha um destino diferente do PDF original.")
     if codigo == "original":
         shutil.copyfile(ORIGINAL, destino)

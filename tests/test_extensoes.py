@@ -44,9 +44,7 @@ class TestesIPP(unittest.TestCase):
         self.assertIn("timeout", executar.call_args.kwargs)
 
     def test_sem_opcionais(self):
-        estado = ipp.interpretar(
-            {"printer-state": 5, "printer-state-reasons": "media-empty-error"}
-        )
+        estado = ipp.interpretar({"printer-state": 5, "printer-state-reasons": "media-empty-error"})
         self.assertEqual(estado.avisos, ("Sem papel",))
         self.assertFalse(estado.contadores or estado.niveis or estado.firmware)
 
@@ -67,14 +65,10 @@ class TestesGraficos(unittest.TestCase):
                 with self.subTest(codigo=codigo):
                     arquivo = pdf.gerar(codigo, Path(d) / "saida.pdf")
                     if codigo == "original":
-                        self.assertEqual(
-                            arquivo.read_bytes(), pdf.ORIGINAL.read_bytes()
-                        )
+                        self.assertEqual(arquivo.read_bytes(), pdf.ORIGINAL.read_bytes())
                     for pagina in range(1, 3 if codigo == "duplex" else 2):
                         imagem = pdf.visualizar(arquivo, pagina, pixels=420)
-                        self.assertAlmostEqual(
-                            imagem.width / imagem.height, 210 / 297, places=2
-                        )
+                        self.assertAlmostEqual(imagem.width / imagem.height, 210 / 297, places=2)
                         self.assertLess(imagem.convert("L").getextrema()[0], 100)
 
     def test_proteger_original(self):

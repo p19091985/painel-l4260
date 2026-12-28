@@ -1,4 +1,7 @@
 import sys,time
+import os, tempfile
+_temporario=tempfile.TemporaryDirectory()
+os.environ["XDG_DATA_HOME"]=_temporario.name
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from painel import *
@@ -25,6 +28,9 @@ def executar(*args):
         return "request id is sample"
     raise AssertionError(args)
 imp.executar=executar
+imp.cups_linux.descobrir=lambda:[imp._legada()]
+imp.cups_linux.restricoes=lambda nome:[]
+imp.cups_linux.fila_atual=lambda nome:({"printer-state":3},[])
 msg.showerror=lambda *a:errors.append(a)
 msg.showwarning=lambda *a:errors.append(a)
 msg.showinfo=lambda *a:None
@@ -104,5 +110,7 @@ imp.executar=lambda *a: (_ for _ in ()).throw(RuntimeError("no printer"))
 a.recarregar()
 for i in range(20):r.update();time.sleep(.01)
 assert not a.online and errors and a.teste['state']=='disabled',errors
+a.controle.fechar()
 r.destroy()
+_temporario.cleanup()
 print('OK - initialization, combinations, scales, save, read-back, restore, test job, cancel, offline')

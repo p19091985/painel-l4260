@@ -45,10 +45,7 @@ class Estado:
 
 def host_rede(uri):
     partes = urlsplit(uri)
-    if (
-        partes.scheme not in ("socket", "ipp", "ipps", "lpd")
-        or partes.username is not None
-    ):
+    if partes.scheme not in ("socket", "ipp", "ipps", "lpd") or partes.username is not None:
         return ""
     host = partes.hostname or ""
     if ":" in host:
@@ -139,9 +136,7 @@ def consultar(uri):
             atributos.update(grupo)
         return interpretar(atributos)
     except FileNotFoundError as exc:
-        raise RuntimeError(
-            "Instale cups-ipp-utils para consultar o equipamento."
-        ) from exc
+        raise RuntimeError("Instale cups-ipp-utils para consultar o equipamento.") from exc
     except (subprocess.SubprocessError, OSError) as exc:
         raise RuntimeError(
             "Sem resposta IPP. Confira a rede, o endereço e a alimentação da impressora."
@@ -153,6 +148,4 @@ def consultar(uri):
         TypeError,
         plistlib.InvalidFileException,
     ) as exc:
-        raise RuntimeError(
-            "O equipamento não forneceu um estado IPP reconhecido."
-        ) from exc
+        raise RuntimeError("O equipamento não forneceu um estado IPP reconhecido.") from exc
