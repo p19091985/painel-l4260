@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## [1.4.0](https://github.com/p19091985/painel-l4260/releases/tag/v1.4.0) — 29 de dezembro de 2026
+
+- Opção **Econômica (painel)** para PDFs em A4 comum na aba Principal e no assistente de gramatura.
+- Clareamento vetorial em cópia temporária, com prévia ilustrativa e qualidade Normal no driver. Os testes de impressão preservam a tonalidade original.
+- Distinção entre o modo do painel e a opção de rascunho anunciada pelo CUPS em filas IPP.
+- Perfis anteriores seguem disponíveis com o clareamento desligado. Novos testes verificam o PDF e os parâmetros enviados ao CUPS.
+
 ## [1.3.0](https://github.com/p19091985/painel-l4260/releases/tag/v1.3.0) — 28 de dezembro de 2026
 
 - Assistente de gramatura na aba Principal com prévia de formato, qualidade e impressão frente e verso.

@@ -44,6 +44,8 @@ if __name__ == "__main__":
     capturar("principal", 0)
     assistente = AssistenteGramatura(painel)
     assistente.peso.set("75")
+    assistente.qualidade.current(assistente.niveis.index("ECO"))
+    assistente.atualizar()
     aguardar(assistente.winfo_viewable)
     x, y = assistente.winfo_rootx(), assistente.winfo_rooty()
     recorte = (x, y, x + assistente.winfo_width(), y + assistente.winfo_height())

@@ -14,9 +14,10 @@ from tkinter import messagebox as msg
 import impressora as imp
 import manutencao as man
 from app.controllers.controle import Controle
-from app.models.gramatura import dividir, qualidades
+from app.models.gramatura import dividir, niveis_painel
 from app.models.preferencias import AJUSTES, ORIENTACOES, PADRAO, PAGINAS, validar_layout
 from app.services import testes_pdf as pdf
+from app.services.documento import OPACIDADE
 from app.views.abas import Abas
 from app.views.estilo import (
     AZUL,
@@ -31,13 +32,13 @@ from app.views.estilo import (
     LINHA,
     MARINHO,
     PAPEIS,
-    QUAL,
     VERDE,
     botao,
     box,
     fonte,
     icone,
     label,
+    nomes_qualidade,
     tema,
 )
 from app.views.gramatura import AssistenteGramatura
@@ -634,7 +635,7 @@ class Painel(Abas):
         self.menu(
             "papel", list(dict.fromkeys(dividir(s)[0] for s in self.opcoes["MediaType"])), PAPEIS, a
         )
-        self.qualidade(a, b)
+        self.qualidade(a, "ECO" if self.layout["economia"].get() == "1" else b)
         for k in imp.AJUSTES:
             self.escalas[k].set(int(dados.get(k, "0")))
         cor = "Brightness" in dados
@@ -656,20 +657,29 @@ class Painel(Abas):
         self.atualizar()
 
     def qualidade(self, a, b):
-        valores = qualidades(self.opcoes, a)
+        valores = niveis_painel(self.opcoes, a, self.vars["PageSize"].get())
         if b not in valores:
             b = "NORMAL" if "NORMAL" in valores else valores[0]
-        self.menu("qualidade", valores, QUAL, b)
-        valor = next(s for s in self.opcoes["MediaType"] if dividir(s) == (a, b))
+        self.menu("qualidade", valores, nomes_qualidade(self.cap.ipp), b)
+        self.layout["economia"].set("1" if b == "ECO" else "0")
+        nivel = "NORMAL" if b == "ECO" else b
+        valor = next(s for s in self.opcoes["MediaType"] if dividir(s) == (a, nivel))
         self.vars["MediaType"].set(valor)
 
     def escolher(self, k):
         v = self.menus[k][self.campos[k].current()]
-        if k in ("papel", "qualidade"):
-            a, b = dividir(self.vars["MediaType"].get())
-            if k == "papel" and a != v:
+        if k in ("papel", "qualidade", "PageSize"):
+            tipo, nivel = dividir(self.vars["MediaType"].get())
+            if self.layout["economia"].get() == "1":
+                nivel = "ECO"
+            if k == "papel" and tipo != v:
                 self.layout["gramatura"].set("")
-            self.qualidade(v, b) if k == "papel" else self.qualidade(a, v)
+                tipo = v
+            elif k == "qualidade":
+                nivel = v
+            elif k == "PageSize":
+                self.vars[k].set(v)
+            self.qualidade(tipo, nivel)
         else:
             self.vars[k].set(v)
         self.atualizar()
@@ -734,14 +744,20 @@ class Painel(Abas):
             texto = "Aguarde…"
         self.aviso.configure(text=texto)
         _, q = dividir(d["MediaType"])
+        if self.layout["economia"].get() == "1":
+            q = "ECO"
         try:
             self.cap.validar(d)
-            validar_layout(self.documento(), d["MediaType"])
+            validar_layout(self.documento(), d["MediaType"], d["PageSize"])
             nota = (
                 "Opção do driver   •   " + d["MediaType"]
                 if not self.cap.ipp
                 else "Opções fornecidas pela fila IPP"
             )
+            if q == "ECO":
+                nota = "PDFs do painel mais claros • Qualidade Normal no driver"
+            elif q == "DRAFT" and self.cap.ipp:
+                nota = "Rascunho anunciado pelo CUPS. A impressora pode não aceitar essa qualidade."
             cor = AZUL
         except ValueError as ex:
             nota = str(ex)
@@ -753,7 +769,7 @@ class Painel(Abas):
         self.legenda.configure(
             text=FORMATOS.get(d["PageSize"], d["PageSize"]).split("   ")[0]
             + "   •   "
-            + QUAL.get(q, q)
+            + nomes_qualidade(self.cap.ipp).get(q, q)
         )
         self.resumo.configure(
             text=CORES.get(d["Ink"], d["Ink"]) + "\n" + LADOS.get(d["Duplex"], "")
@@ -838,7 +854,10 @@ class Painel(Abas):
                     ),
                 )
 
-            return "#%02x%02x%02x" % tuple(map(calc, rgb))
+            valores = tuple(map(calc, rgb))
+            if self.layout["economia"].get() == "1":
+                valores = tuple(round(v + (255 - v) * OPACIDADE) for v in valores)
+            return "#%02x%02x%02x" % valores
 
         def ret(x, y, X, Y, f):
             c.create_rectangle(x, y, X, Y, fill=f, width=0)
@@ -1063,7 +1082,7 @@ class Painel(Abas):
         dados, layout = self.dados(), self.documento()
         try:
             self.cap.validar(dados)
-            validar_layout(layout, dados["MediaType"])
+            validar_layout(layout, dados["MediaType"], dados["PageSize"])
         except ValueError as exc:
             msg.showerror("Verifique as preferências", str(exc))
             return
@@ -1096,7 +1115,7 @@ class Painel(Abas):
             layout = PADRAO.copy()
         try:
             self.cap.validar(dados)
-            validar_layout(layout, dados["MediaType"])
+            validar_layout(layout, dados["MediaType"], dados["PageSize"])
         except ValueError as exc:
             msg.showerror("Verifique as preferências", str(exc))
             return
@@ -1112,7 +1131,11 @@ class Painel(Abas):
         a, b = dividir(dados["MediaType"])
         titulo = pdf.TESTES[codigo][0] if codigo else Path(arquivo).name
         resumo = f"Enviar {layout['copias']} cópia(s) para {self.controle.fila.nome}?\n\n{titulo}\n"
-        resumo += f"{dados['PageSize']} • {PAPEIS.get(a, a)} • {QUAL.get(b, b)}\n{CORES.get(dados['Ink'])} • {LADOS.get(dados['Duplex'])}\n"
+        if layout["economia"] == "1":
+            b = "ECO"
+            resumo += "Cópia mais clara em qualidade Normal. Confira a legibilidade de códigos e textos pequenos.\n"
+        qualidade = nomes_qualidade(self.cap.ipp).get(b, b)
+        resumo += f"{dados['PageSize']} • {PAPEIS.get(a, a)} • {qualidade}\n{CORES.get(dados['Ink'])} • {LADOS.get(dados['Duplex'])}\n"
         if layout["gramatura"]:
             resumo += f"Gramatura informada no painel • {layout['gramatura']} g/m²\n"
         ajuste = layout["escala"] + "%" if layout["ajuste"] == AJUSTES[2] else layout["ajuste"]

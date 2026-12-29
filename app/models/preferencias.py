@@ -6,6 +6,7 @@ from app.models.gramatura import dividir, validar_peso
 
 PADRAO = {
     "gramatura": "",
+    "economia": "0",
     "copias": "1",
     "orientacao": "Retrato",
     "paginas": "1",
@@ -17,9 +18,19 @@ PAGINAS = ("1", "2", "4", "6", "9", "16")
 ORIENTACOES = ("Retrato", "Paisagem")
 
 
-def validar_layout(dados, media=None):
+def validar_layout(dados, media=None, formato=None):
     if set(dados) != set(PADRAO):
         raise ValueError("Opções do documento incompletas.")
+    if dados["economia"] not in ("0", "1"):
+        raise ValueError("Modo de economia inválido.")
+    if (
+        dados["economia"] == "1"
+        and media is not None
+        and (media, formato) != ("PLAIN_NORMAL", "A4")
+    ):
+        raise ValueError(
+            "Para usar Econômica (painel), escolha papel comum A4 em qualidade Normal."
+        )
     if dados["gramatura"] != "" and media is not None:
         validar_peso(dados["gramatura"], dividir(media)[0])
     for k, a, b in (("copias", 1, 999), ("escala", 10, 400)):
@@ -95,7 +106,8 @@ class Capacidades:
             raise ValueError("Este perfil contém controles incompatíveis com a fila.")
         layout = {k: d[k] for k in PADRAO if k in d}
         layout.setdefault("gramatura", "")  # Perfis da versão 1.2
-        validar_layout(layout, d.get("MediaType", ""))
+        layout.setdefault("economia", "0")  # Perfis das versões 1.2 e 1.3
+        validar_layout(layout, d.get("MediaType", ""), d.get("PageSize"))
         driver = {k: d.get(k, "0") for k in self.opcoes}
         self.validar(driver)
         return driver, layout

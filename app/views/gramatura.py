@@ -3,7 +3,14 @@
 import tkinter as tk
 from tkinter import ttk
 
-from app.models.gramatura import ESPECIAIS, GRAMATURAS, dividir, qualidades, sugerir
+from app.models.gramatura import (
+    ESPECIAIS,
+    GRAMATURAS,
+    dividir,
+    formato_sugerido,
+    niveis_painel,
+    sugerir,
+)
 from app.views.estilo import (
     AZUL,
     BRANCO,
@@ -14,11 +21,11 @@ from app.views.estilo import (
     LADOS,
     MARINHO,
     PAPEIS,
-    QUAL,
     botao,
     box,
     fonte,
     label,
+    nomes_qualidade,
     recolorir,
 )
 
@@ -62,7 +69,7 @@ class AssistenteGramatura(tk.Toplevel):
         self.papel.grid(row=1, column=1, sticky="ew", pady=(0, 12))
         self.papel.current(self.tipos.index(tipo))
         self.papel.bind("<<ComboboxSelected>>", lambda _: self.listar())
-        self.qualidade = ttk.Combobox(grade, state="readonly", font=fonte(), width=12)
+        self.qualidade = ttk.Combobox(grade, state="readonly", font=fonte(), width=18)
         self.qualidade.grid(row=3, column=0, sticky="ew", padx=(0, 14))
         self.qualidade.bind("<<ComboboxSelected>>", lambda _: self.atualizar())
         self.orientacao = label(grade, "", 12, cor=CINZA, justify="left", wraplength=288)
@@ -107,7 +114,7 @@ class AssistenteGramatura(tk.Toplevel):
             recolorir(self, True)
             self.usar.configure(bg="#1856bd", fg=BRANCO)
         self.peso.trace_add("write", lambda *_: self.atualizar())
-        self.listar(qualidade)
+        self.listar("ECO" if painel.layout["economia"].get() == "1" else qualidade)
         self.update_idletasks()
         x = painel.r.winfo_rootx() + (painel.r.winfo_width() - self.winfo_reqwidth()) // 2
         y = painel.r.winfo_rooty() + (painel.r.winfo_height() - self.winfo_reqheight()) // 2
@@ -118,8 +125,10 @@ class AssistenteGramatura(tk.Toplevel):
 
     def listar(self, preferida=None):
         self.tipo = self.tipos[self.papel.current()]
-        self.niveis = qualidades(self.painel.opcoes, self.tipo)
-        self.qualidade.configure(values=[QUAL.get(q, q) for q in self.niveis])
+        formato = formato_sugerido(self.dados["PageSize"], self.tipo)
+        self.niveis = niveis_painel(self.painel.opcoes, self.tipo, formato)
+        nomes = nomes_qualidade(self.painel.cap.ipp)
+        self.qualidade.configure(values=[nomes.get(q, q) for q in self.niveis])
         if preferida is None:
             preferida = "HIGH" if self.tipo in ESPECIAIS else "NORMAL"
         self.qualidade.current(self.niveis.index(preferida) if preferida in self.niveis else 0)
@@ -136,10 +145,13 @@ class AssistenteGramatura(tk.Toplevel):
             "NORMAL": "Para textos e documentos do dia a dia.",
             "HIGH": "Para fotos, gráficos e detalhes finos.",
             "DRAFT": "Para rascunhos e revisões rápidas.",
+            "ECO": "Clareia os PDFs impressos pelo painel. Usa Normal no driver.",
         }
         self.orientacao.configure(text=dicas.get(nivel, ""))
         especial = self.tipo in ESPECIAIS
-        if especial:
+        if nivel == "ECO":
+            guia = "Papel comum • 64 a 90 g/m². A cópia sai mais clara. Para códigos de barras ou detalhes finos, prefira Normal."
+        elif especial:
             guia = "A gramatura sozinha não garante compatibilidade. Confira se o fabricante indica o papel para a L4260."
         elif self.tipo == "ENV":
             guia = "Envelope nº 10 de papel comum • 75 a 100 g/m²."
@@ -171,7 +183,12 @@ class AssistenteGramatura(tk.Toplevel):
     def aceitar(self):
         self.atualizar()
         if self.usar["state"] == "normal":
-            layout = dict(self.painel.documento(), gramatura=self.peso.get().strip())
+            eco = self.niveis[self.qualidade.current()] == "ECO"
+            layout = dict(
+                self.painel.documento(),
+                gramatura=self.peso.get().strip(),
+                economia="1" if eco else "0",
+            )
             self.painel.preencher(self.proposta, layout)
             self.destroy()
 

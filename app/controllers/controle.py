@@ -45,6 +45,8 @@ class Controle:
         if erro:
             raise RuntimeError(erro)
         self.layout.update(self.repo.ler("layout/" + self.fila.nome, {}))
+        if self.cap.atuais["PageSize"] != "A4" or self.cap.atuais["MediaType"] != "PLAIN_NORMAL":
+            self.layout["economia"] = "0"
         tipo = dividir(self.cap.atuais["MediaType"])[0]
         self.layout["gramatura"] = self.repo.ler(f"gramatura/{self.fila.nome}/{tipo}", "")
         self.antes = self.repo.ler("anterior/" + self.fila.nome)
@@ -67,7 +69,7 @@ class Controle:
     def enviar(self, dados, layout, arquivo, codigo):
         if self.demo:
             raise ValueError("Impressão desativada em demonstração.")
-        validar_layout(layout, dados["MediaType"])
+        validar_layout(layout, dados["MediaType"], dados["PageSize"])
         if codigo and codigo != "original":
             with TemporaryDirectory(prefix="painel-") as d:
                 caminho = pdf.gerar(codigo, Path(d) / ("teste-" + codigo + ".pdf"))

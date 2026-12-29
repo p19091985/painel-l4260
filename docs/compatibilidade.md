@@ -12,6 +12,12 @@ No Ubuntu 26.04.1 LTS, em amd64 e Python 3.14, a L4260 em rede respondeu à cons
 
 A integração contínua executa testes simulados em Ubuntu 24.04. O DEB é independente de arquitetura e usa pacotes da distribuição. O Debian 13 também passou nos testes de instalação e interface descritos abaixo. A instalação no Debian 12 e no Linux Mint 22 ainda requer validação.
 
+### Qualidade Econômica para A4 comum na versão 1.4.0
+
+Uma fila IPP do CUPS anunciou as qualidades 3, 4 e 5. O equipamento em rede anunciou apenas 4 e 5. A [operação IPP Validate-Job](https://www.rfc-editor.org/rfc/rfc8011.html#section-4.2.3) verificou a combinação de A4, papel comum e qualidade com fidelidade obrigatória, sem criar trabalhos de impressão. O equipamento recusou 3 (rascunho) e aceitou 4 (normal) e 5 (alta) em PWG Raster, URF e ESC/P-R. A fila ESC/P-R local oferece PLAIN_NORMAL e PLAIN_HIGH.
+
+**Econômica (painel)** usa a qualidade Normal da fila e aplica uma camada branca vetorial de 18% de opacidade na área visível de cada página da cópia temporária do PDF. O programa remove a cópia após o comando de impressão. A escolha fica no perfil ou na preferência local por fila. O efeito não se aplica às páginas de teste, aos trabalhos de outros programas nem às anotações interativas desenhadas sobre o conteúdo. A clareza das páginas foi verificada com Poppler. Não há medição de economia de tinta em papel.
+
 ### Assistente de gramatura na versão 1.3.0
 
 O painel consulta as opções de qualidade do tipo escolhido em cada fila. Na leitura de teste, o ESC/P-R ofereceu Normal e Alta para papel comum. Uma das filas IPP anunciou também Econômica para esse tipo. As combinações foram verificadas por software, sem impressão física.
@@ -33,7 +39,7 @@ O [manual da L4260](https://files.support.epson.com/docid/cpd5/cpd59902.pdf) des
 | Função | Implementação e critério |
 | --- | --- |
 | Papel e qualidade | O ESC/P-R combina tipo e qualidade em MediaType. A interface só oferece os sufixos presentes para o tipo escolhido. Tamanhos sem margens são opções do driver. |
-| Cor e economia | O controle de brilho, contraste e saturação só aparece na fila ESC/P-R compatível. A opção econômica de qualidade depende de DRAFT. O perfil econômico reduz o uso de papel com duas páginas por folha e escolhe monocromático, sem garantir economia de tinta. |
+| Cor e economia | O controle de brilho, contraste e saturação só aparece na fila ESC/P-R compatível. A qualidade econômica nativa depende de DRAFT. A opção Econômica (painel) clareia PDFs em A4 comum. O perfil econômico reduz o uso de papel com duas páginas por folha e escolhe monocromático, sem garantir economia de tinta. |
 | ICC, gama, densidade, resolução, modo silencioso e impressão bidirecional | O PPD ESC/P-R avaliado não expôs controles independentes para esses recursos. A prévia ilustra os ajustes de cor. Não simula prova ICC. |
 | Escala | A cópia vetorial temporária é dimensionada em torno do centro da página com pikepdf. A folha conserva suas dimensões. O modo de ajuste à página é enviado ao CUPS. |
 | Trabalhos | Ações condicionadas às operações anunciadas pelo servidor e ao estado atual. Uma nova leitura verifica a fila e o trabalho antes da ação. A autorização final cabe ao CUPS. |

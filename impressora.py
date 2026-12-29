@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from app.drivers import cups_linux, ipp
-from app.models.preferencias import PADRAO, Capacidades, opcoes_documento
+from app.models.preferencias import PADRAO, Capacidades, opcoes_documento, validar_layout
 from app.services.documento import dimensionar
 from app.services.testes_pdf import MONO, TESTES
 
@@ -146,6 +146,7 @@ def imprimir(dados, arquivo, teste=False, fila=None, layout=None):
         dados = configurar_teste(dados, "original" if teste is True else teste)
         layout = PADRAO
     driver.validar(dados)
+    validar_layout(layout, dados["MediaType"], dados["PageSize"])
     extras = opcoes_documento(layout)
     if teste:
         extras["page-ranges"] = "1-2" if teste == "duplex" else "1"

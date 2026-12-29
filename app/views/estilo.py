@@ -20,7 +20,7 @@ PAPEIS = {
     "LCPP": "Fotográfico brilhante",
     "ENV": "Envelope",
 }
-QUAL = {"NORMAL": "Normal", "HIGH": "Alta", "DRAFT": "Econômica"}
+QUAL = {"NORMAL": "Normal", "HIGH": "Alta", "DRAFT": "Econômica", "ECO": "Econômica (painel)"}
 CORES = {"AUTO": "Automático", "COLOR": "Colorido", "MONO": "Escala de cinza"}
 LADOS = {
     "None": "Somente frente",
@@ -60,6 +60,10 @@ FORMATOS = {
 
 for nome in ("A6", "ENV10", "NAExecutivo", "NAFolio", "FolioSP", "Legal", "Oficio", "Statement"):
     FORMATOS["T" + nome] = FORMATOS[nome].split("   ")[0] + " sem margens"
+
+
+def nomes_qualidade(ipp):
+    return dict(QUAL, DRAFT="Rascunho (fila IPP)") if ipp else QUAL
 
 
 def fonte(t=14, b=False):

@@ -1,7 +1,7 @@
 # Painel L4260 para Linux
 
 [![Testes e pacote](https://github.com/p19091985/painel-l4260/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/p19091985/painel-l4260/actions/workflows/testes.yml)
-[**Baixar instalador DEB**](https://github.com/p19091985/painel-l4260/releases/download/v1.3.0/painel-l4260_1.3.0_all.deb) · [**ZIP dos fontes**](https://github.com/p19091985/painel-l4260/releases/download/v1.3.0/Painel-L4260-1.3.0.zip) · [Todas as versões](https://github.com/p19091985/painel-l4260/releases)
+[**Baixar instalador DEB**](https://github.com/p19091985/painel-l4260/releases/download/v1.4.0/painel-l4260_1.4.0_all.deb) · [**ZIP dos fontes**](https://github.com/p19091985/painel-l4260/releases/download/v1.4.0/Painel-L4260-1.4.0.zip) · [Todas as versões](https://github.com/p19091985/painel-l4260/releases)
 
 Configure a Epson EcoTank L4260, imprima PDFs e acompanhe a fila do CUPS em uma interface em português brasileiro. O painel consulta as opções do driver instalado e usa IPP para ler informações da impressora quando há um endereço de rede direto.
 
@@ -13,10 +13,10 @@ As capturas mostram o aplicativo em execução com a opção `--demo`. Nesse mod
 
 ## Instalar ou atualizar
 
-Em Ubuntu, Linux Mint ou Debian com Python 3.10 ou superior e as dependências disponíveis, baixe o DEB na [release 1.3.0](https://github.com/p19091985/painel-l4260/releases/tag/v1.3.0). Na pasta do download, execute os comandos abaixo.
+Em Ubuntu, Linux Mint ou Debian com Python 3.10 ou superior e as dependências disponíveis, baixe o DEB na [release 1.4.0](https://github.com/p19091985/painel-l4260/releases/tag/v1.4.0). Na pasta do download, execute os comandos abaixo.
 
 ```bash
-sudo apt install ./painel-l4260_1.3.0_all.deb
+sudo apt install ./painel-l4260_1.4.0_all.deb
 painel-l4260
 ```
 
@@ -30,8 +30,8 @@ O ZIP inclui o código-fonte e os recursos. Instale as bibliotecas e ferramentas
 sudo apt install python3-tk python3-cups python3-pil python3-pil.imagetk \
   python3-reportlab python3-pikepdf cups cups-client cups-ipp-utils \
   poppler-utils fonts-dejavu-core xdg-utils unzip
-unzip Painel-L4260-1.3.0.zip
-cd Painel-L4260-1.3.0
+unzip Painel-L4260-1.4.0.zip
+cd Painel-L4260-1.4.0
 /usr/bin/python3 painel.py --demo
 /usr/bin/python3 main.py
 ```
@@ -61,16 +61,24 @@ cd Painel-L4260-1.3.0
 ### Gramatura e qualidade
 
 1. Em **Principal → Gramatura do papel**, digite o valor em g/m² ou escolha um dos exemplos. Confira o tipo na embalagem.
-2. Selecione uma qualidade oferecida pela fila. Para sulfite A4 de 75 g/m², por exemplo, escolha **Papel comum** e **Normal**. Use **Alta** quando precisar de mais detalhes.
+2. Selecione a qualidade desejada. Para sulfite A4 de 75 g/m², por exemplo, escolha **Papel comum** e **Normal**. Use **Alta** quando precisar de mais detalhes.
 3. Confira o tamanho e os lados na prévia. **Usar sugestão** leva os ajustes à tela principal. Clique em **Aplicar** para salvar. Para apagar o valor, reabra o assistente e escolha **Remover gramatura**.
-
-![Assistente com papel comum A4 de 75 g/m² e qualidade Normal](docs/gramatura.png)
 
 O [manual da L4260, p. 252](https://files.support.epson.com/docid/cpd5/cpd59902.pdf#page=252) indica **64 a 90 g/m²** para papel comum e **75 a 100 g/m²** para envelopes nº 10 de papel comum. O assistente usa a faixa de papel comum para timbrados de mesma base. Os valores na lista são exemplos de gramatura, sem garantia de compatibilidade.
 
 Se a embalagem indicar 120 ou 180 g/m², confira o material. O assistente bloqueia esses pesos para papel comum. Para papéis especiais, confirme o acabamento e a indicação de uso em jato de tinta. Só escolha fotográfico se esse for o papel carregado. O assistente considera as [restrições de frente e verso e impressão sem margens](https://files.support.epson.com/docid/cpd5/cpd59902.pdf#page=56) e as opções da fila.
 
-A gramatura fica salva no painel por fila e tipo de papel e pode ser incluída em perfis. Apenas as opções aceitas pelo driver, como tipo, qualidade e formato, seguem para o CUPS. Na fila ESC/P-R verificada, papel comum oferece **Normal** e **Alta**. Os fotográficos premium, semibrilhante e brilhante também oferecem **Econômica**. Em IPP, a seleção depende dos atributos anunciados pela fila.
+A gramatura fica salva no painel por fila e tipo de papel e pode ser incluída em perfis. Apenas as opções aceitas pelo driver, como tipo, qualidade e formato, seguem para o CUPS. Na fila ESC/P-R verificada, as qualidades nativas para papel comum são **Normal** e **Alta**. Os fotográficos premium, semibrilhante e brilhante também oferecem **Econômica**. Em IPP, a seleção depende dos atributos anunciados pela fila.
+
+### Econômica para A4 comum
+
+Em **Principal**, escolha **A4 → Papel comum → Qualidade → Econômica (painel)**. A opção também aparece no assistente de gramatura. Use **Imprimir PDF** para uma impressão com esses ajustes ou **Aplicar** para guardá-los na conta. Para desligar o efeito, selecione **Normal**. O painel também o desativa ao sair de A4 comum.
+
+O painel clareia o conteúdo das páginas em uma cópia temporária, preservando o arquivo original, o tamanho do papel e a seleção de cores. O driver recebe qualidade **Normal**. A camada branca de 18% de opacidade é uma escolha de apresentação para rascunhos. O consumo real de tinta depende do conteúdo e da impressora. Prefira Normal para códigos de barras, letras pequenas e linhas finas.
+
+O efeito vale só para PDFs enviados pelo painel. Outros aplicativos e as páginas de teste seguem sem o clareamento. A fila IPP pode listar **Rascunho (fila IPP)** mesmo quando o equipamento recusa esse pedido. Na L4260 avaliada, escolha **Econômica (painel)** para obter a cópia mais clara.
+
+![Assistente com A4 comum de 75 g/m² em Econômica (painel)](docs/gramatura.png)
 
 **Exemplo de fotografia.** Use **Fotografia sem margens** e escolha o formato do papel carregado. O perfil abre uma proposta para papel fotográfico premium. Confira se o acabamento corresponde ao papel carregado.
 
