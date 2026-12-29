@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 import impressora as imp
 from app.drivers import cups_linux as cups
+from app.models.gramatura import dividir
 from app.models.preferencias import PADRAO, iniciais, validar_layout
 from app.repositories.perfis import Repositorio
 from app.services import testes_pdf as pdf
@@ -43,7 +44,9 @@ class Controle:
         self.cap = cap or imp.obter(self.fila, True)
         if erro:
             raise RuntimeError(erro)
-        self.layout = self.repo.ler("layout/" + self.fila.nome, PADRAO.copy())
+        self.layout.update(self.repo.ler("layout/" + self.fila.nome, {}))
+        tipo = dividir(self.cap.atuais["MediaType"])[0]
+        self.layout["gramatura"] = self.repo.ler(f"gramatura/{self.fila.nome}/{tipo}", "")
         self.antes = self.repo.ler("anterior/" + self.fila.nome)
         if self.antes:
             try:
@@ -54,14 +57,17 @@ class Controle:
     def salvo(self, opcoes, layout):
         self.antes = {**self.cap.atuais, **self.layout}
         self.repo.definir("anterior/" + self.fila.nome, self.antes)
-        self.repo.definir("layout/" + self.fila.nome, layout)
+        tipo = dividir(opcoes["MediaType"])[0]
+        documento = layout.copy()
+        self.repo.definir(f"gramatura/{self.fila.nome}/{tipo}", documento.pop("gramatura"))
+        self.repo.definir("layout/" + self.fila.nome, documento)
         self.cap.atuais = opcoes
         self.layout = layout
 
     def enviar(self, dados, layout, arquivo, codigo):
         if self.demo:
             raise ValueError("Impressão desativada em demonstração.")
-        validar_layout(layout)
+        validar_layout(layout, dados["MediaType"])
         if codigo and codigo != "original":
             with TemporaryDirectory(prefix="painel-") as d:
                 caminho = pdf.gerar(codigo, Path(d) / ("teste-" + codigo + ".pdf"))

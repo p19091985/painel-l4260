@@ -9,6 +9,7 @@ from PIL import ImageGrab
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
+from app.views.gramatura import AssistenteGramatura  # noqa: E402
 from painel import Painel  # noqa: E402
 
 
@@ -41,6 +42,13 @@ if __name__ == "__main__":
     painel = Painel(raiz, True)
     aguardar(lambda: not painel.ocupado)
     capturar("principal", 0)
+    assistente = AssistenteGramatura(painel)
+    assistente.peso.set("75")
+    aguardar(assistente.winfo_viewable)
+    x, y = assistente.winfo_rootx(), assistente.winfo_rooty()
+    recorte = (x, y, x + assistente.winfo_width(), y + assistente.winfo_height())
+    ImageGrab.grab(bbox=recorte).save(RAIZ / "docs" / "gramatura.png")
+    assistente.destroy()
     capturar("manutencao", 3, 974)
     painel.lista_pdf.selection_set("cor")
     aguardar(lambda: painel.codigo == "cor" and painel.miniatura is not None)

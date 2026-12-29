@@ -1,4 +1,4 @@
-# Compatibilidade e validação da versão 1.2.0
+# Compatibilidade e validação
 
 ## Ambiente avaliado
 
@@ -12,7 +12,15 @@ No Ubuntu 26.04.1 LTS, em amd64 e Python 3.14, a L4260 em rede respondeu à cons
 
 A integração contínua executa testes simulados em Ubuntu 24.04. O DEB é independente de arquitetura e usa pacotes da distribuição. O Debian 13 também passou nos testes de instalação e interface descritos abaixo. A instalação no Debian 12 e no Linux Mint 22 ainda requer validação.
 
-### Instalação no Debian 13
+### Assistente de gramatura na versão 1.3.0
+
+O painel consulta as opções de qualidade do tipo escolhido em cada fila. Na leitura de teste, o ESC/P-R ofereceu Normal e Alta para papel comum. Uma das filas IPP anunciou também Econômica para esse tipo. As combinações foram verificadas por software, sem impressão física.
+
+Os limites para papel comum e envelope nº 10 seguem a [página 252 do manual](https://files.support.epson.com/docid/cpd5/cpd59902.pdf#page=252). Para timbrados sobre papel comum o assistente adota a mesma faixa por precaução. Em papéis especiais, a gramatura isolada não comprova compatibilidade. O usuário deve confirmar o acabamento e a indicação do fabricante.
+
+O assistente mostra o formato resultante, propõe envelope nº 10 para envelopes e volta a A4 ao trocar de um formato de envelope para folha. Conserva frente e verso automático apenas para A4 e Carta com margens nos tipos compatíveis. Verifica as restrições da fila antes de copiar a sugestão. A gramatura é uma preferência local e não muda a alimentação mecânica da impressora.
+
+### Instalação da versão 1.2.0 no Debian 13
 
 Em um contêiner Debian GNU/Linux 13 (trixie) amd64, o APT instalou o DEB original 1.1.0 e o atualizou para 1.2.0 usando as dependências da distribuição. O arquivo de menu passou no `desktop-file-validate`. A interface do pacote abriu em Xvfb com uma conta sem privilégios administrativos.
 

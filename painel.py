@@ -14,6 +14,7 @@ from tkinter import messagebox as msg
 import impressora as imp
 import manutencao as man
 from app.controllers.controle import Controle
+from app.models.gramatura import dividir, qualidades
 from app.models.preferencias import AJUSTES, ORIENTACOES, PADRAO, PAGINAS, validar_layout
 from app.services import testes_pdf as pdf
 from app.views.abas import Abas
@@ -34,12 +35,12 @@ from app.views.estilo import (
     VERDE,
     botao,
     box,
-    dividir,
     fonte,
     icone,
     label,
     tema,
 )
+from app.views.gramatura import AssistenteGramatura
 
 
 class Painel(Abas):
@@ -288,7 +289,12 @@ class Painel(Abas):
     def principal(self):
         self.dicas = []
         p = self.telas[0]
-        label(p, "Papel e impressão", 18, True).pack(anchor="w")
+        cabecalho = box(p)
+        cabecalho.pack(fill="x")
+        label(cabecalho, "Papel e impressão", 18, True).pack(side="left")
+        self.gramatura = botao(cabecalho, "Gramatura do papel…", lambda: AssistenteGramatura(self))
+        self.gramatura.configure(pady=5)
+        self.gramatura.pack(side="right")
         self.dica(p, "As opções de qualidade dependem do papel e da fila selecionada.")
 
         def linha():
@@ -650,7 +656,7 @@ class Painel(Abas):
         self.atualizar()
 
     def qualidade(self, a, b):
-        valores = [dividir(s)[1] for s in self.opcoes["MediaType"] if dividir(s)[0] == a]
+        valores = qualidades(self.opcoes, a)
         if b not in valores:
             b = "NORMAL" if "NORMAL" in valores else valores[0]
         self.menu("qualidade", valores, QUAL, b)
@@ -661,6 +667,8 @@ class Painel(Abas):
         v = self.menus[k][self.campos[k].current()]
         if k in ("papel", "qualidade"):
             a, b = dividir(self.vars["MediaType"].get())
+            if k == "papel" and a != v:
+                self.layout["gramatura"].set("")
             self.qualidade(v, b) if k == "papel" else self.qualidade(a, v)
         else:
             self.vars[k].set(v)
@@ -694,6 +702,11 @@ class Painel(Abas):
         self.escala.configure(
             state="normal" if self.layout["ajuste"].get() == AJUSTES[2] else "disabled"
         )
+        peso = self.layout["gramatura"].get()
+        self.gramatura.configure(
+            text=f"Gramatura • {peso} g/m²" if peso else "Gramatura do papel…",
+            state="normal" if ok or (self.demo and not self.ocupado) else "disabled",
+        )
         self.botoes_job()
         ativo = "#1856bd" if self.escuro else AZUL
         inativo = "#26364c" if self.escuro else "#dee7f1"
@@ -723,7 +736,7 @@ class Painel(Abas):
         _, q = dividir(d["MediaType"])
         try:
             self.cap.validar(d)
-            validar_layout(self.documento())
+            validar_layout(self.documento(), d["MediaType"])
             nota = (
                 "Opção do driver   •   " + d["MediaType"]
                 if not self.cap.ipp
@@ -1050,7 +1063,7 @@ class Painel(Abas):
         dados, layout = self.dados(), self.documento()
         try:
             self.cap.validar(dados)
-            validar_layout(layout)
+            validar_layout(layout, dados["MediaType"])
         except ValueError as exc:
             msg.showerror("Verifique as preferências", str(exc))
             return
@@ -1083,7 +1096,7 @@ class Painel(Abas):
             layout = PADRAO.copy()
         try:
             self.cap.validar(dados)
-            validar_layout(layout)
+            validar_layout(layout, dados["MediaType"])
         except ValueError as exc:
             msg.showerror("Verifique as preferências", str(exc))
             return
@@ -1100,6 +1113,8 @@ class Painel(Abas):
         titulo = pdf.TESTES[codigo][0] if codigo else Path(arquivo).name
         resumo = f"Enviar {layout['copias']} cópia(s) para {self.controle.fila.nome}?\n\n{titulo}\n"
         resumo += f"{dados['PageSize']} • {PAPEIS.get(a, a)} • {QUAL.get(b, b)}\n{CORES.get(dados['Ink'])} • {LADOS.get(dados['Duplex'])}\n"
+        if layout["gramatura"]:
+            resumo += f"Gramatura informada no painel • {layout['gramatura']} g/m²\n"
         ajuste = layout["escala"] + "%" if layout["ajuste"] == AJUSTES[2] else layout["ajuste"]
         resumo += f"{layout['orientacao']} • {layout['paginas']} pág./folha • {ajuste}\n\n"
         resumo += (

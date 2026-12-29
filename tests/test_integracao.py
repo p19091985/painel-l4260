@@ -197,6 +197,7 @@ class Integracao(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("DISPLAY"), "Necessita de Xvfb ou sessão gráfica")
     def test_telas_demo(self):
+        from app.views.gramatura import AssistenteGramatura
         from painel import Painel
 
         with (
@@ -230,6 +231,29 @@ class Integracao(unittest.TestCase):
             app.outra_pagina()
             aguardar(lambda: app.pagina == 2 and app.miniatura is not None)
             app.abrir(0)
+            inicial = app.dados()
+            assistente = AssistenteGramatura(app)
+            assistente.peso.set("120")
+            self.assertEqual(assistente.usar["state"], "disabled")
+            assistente.destroy()
+            self.assertFalse(app.mudou())
+            assistente = AssistenteGramatura(app)
+            assistente.papel.current(assistente.tipos.index("LCPP"))
+            assistente.papel.event_generate("<<ComboboxSelected>>")
+            r.update()
+            assistente.peso.set("180")
+            self.assertEqual(assistente.usar["state"], "disabled")
+            self.assertIn("DRAFT", assistente.niveis)
+            assistente.confirmacao.invoke()
+            assistente.usar.invoke()
+            self.assertEqual(app.dados()["MediaType"], "LCPP_HIGH")
+            self.assertEqual(app.documento()["gramatura"], "180")
+            self.assertEqual(app.base, inicial)
+            app.campos["papel"].current(app.menus["papel"].index("PLAIN"))
+            app.escolher("papel")
+            self.assertEqual(app.documento()["gramatura"], "")
+            app.desfazer()
+            self.assertFalse(app.mudou())
             app.layout["orientacao"].set("Paisagem")
             for n in ("2", "4", "6", "9", "16"):
                 app.layout["paginas"].set(n)

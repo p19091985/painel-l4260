@@ -62,11 +62,6 @@ for nome in ("A6", "ENV10", "NAExecutivo", "NAFolio", "FolioSP", "Legal", "Ofici
     FORMATOS["T" + nome] = FORMATOS[nome].split("   ")[0] + " sem margens"
 
 
-def dividir(s):
-    a, sep, b = s.rpartition("_")
-    return (a, b) if sep else (s, "NORMAL")
-
-
 def fonte(t=14, b=False):
     return ("DejaVu Sans", -t, "bold" if b else "normal")
 

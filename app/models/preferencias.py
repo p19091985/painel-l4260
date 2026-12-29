@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass
 
+from app.models.gramatura import dividir, validar_peso
+
 PADRAO = {
+    "gramatura": "",
     "copias": "1",
     "orientacao": "Retrato",
     "paginas": "1",
@@ -14,9 +17,11 @@ PAGINAS = ("1", "2", "4", "6", "9", "16")
 ORIENTACOES = ("Retrato", "Paisagem")
 
 
-def validar_layout(dados):
+def validar_layout(dados, media=None):
     if set(dados) != set(PADRAO):
         raise ValueError("Opções do documento incompletas.")
+    if dados["gramatura"] != "" and media is not None:
+        validar_peso(dados["gramatura"], dividir(media)[0])
     for k, a, b in (("copias", 1, 999), ("escala", 10, 400)):
         if not dados[k].isascii() or not dados[k].isdigit() or not a <= int(dados[k]) <= b:
             raise ValueError(f"Informe {'cópias' if k == 'copias' else 'escala'} de {a} a {b}.")
@@ -89,7 +94,8 @@ class Capacidades:
         if not set(d) <= set(self.opcoes) | set(PADRAO):
             raise ValueError("Este perfil contém controles incompatíveis com a fila.")
         layout = {k: d[k] for k in PADRAO if k in d}
-        validar_layout(layout)
+        layout.setdefault("gramatura", "")  # Perfis da versão 1.2
+        validar_layout(layout, d.get("MediaType", ""))
         driver = {k: d.get(k, "0") for k in self.opcoes}
         self.validar(driver)
         return driver, layout
